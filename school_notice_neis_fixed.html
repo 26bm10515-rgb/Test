@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우리 학교 알리미</title>
+<style>
+:root{--blue:#356fe5;--pale:#edf3ff;--ink:#233047}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fb;color:var(--ink);font-family:Arial,"Malgun Gothic",sans-serif}
+header{background:linear-gradient(120deg,#356fe5,#6697f4);color:white;padding:30px 20px}
+.wrap{max-width:1050px;margin:auto;padding:0 18px}
+header h1{margin:0 0 8px;font-size:30px} header p{margin:0;opacity:.9}
+nav{background:white;border-bottom:1px solid #e8edf5}
+nav .wrap{display:flex;gap:22px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
+nav a{color:var(--blue);text-decoration:none;font-weight:bold}
+main{padding-top:25px;padding-bottom:35px}
+.welcome{background:var(--pale);padding:22px;border-radius:16px;margin-bottom:20px}
+.welcome h2{margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.card{background:white;border-radius:16px;padding:20px;box-shadow:0 4px 18px #2330470d}
+.card h2{font-size:19px;color:var(--blue);margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid #e8edf5}
+.item{padding:10px 0;border-bottom:1px solid #f0f2f6;line-height:1.5}
+.item:last-child{border:0}
+.badge{display:inline-block;background:#eaf0ff;color:#356fe5;border-radius:20px;padding:3px 8px;font-size:12px;margin-right:7px}
+input,button{font:inherit}
+input[type=number]{width:100px;padding:9px;border:1px solid #ccd5e4;border-radius:8px}
+button{border:0;background:var(--blue);color:white;padding:9px 13px;border-radius:8px;cursor:pointer}
+button:hover{filter:brightness(.94)}
+.small{font-size:13px;color:#758198}
+.stars{display:flex;gap:5px;margin:8px 0}
+.star{background:none;color:#c8ced8;font-size:28px;padding:0 2px;cursor:pointer}
+.star.selected{color:#ffb52e}
+.rating-row{padding:9px 0;border-bottom:1px solid #f0f2f6}
+#ratingMessage,#pageMessage{font-size:13px;color:#28734c;margin-top:9px;min-height:18px}
+footer{text-align:center;color:#7d8798;padding:22px;font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🏫 우리 학교 알리미</h1>
+<p>학교의 소식과 일정을 한눈에 확인하세요!</p>
+</div></header>
+<nav><div class="wrap">
+<a href="#neisConnect">실제 학교 연동</a><a href="#notice">공지사항</a><a href="#meal">오늘의 급식</a>
+<a href="#schedule">학사일정</a><a href="#timetable">시간표</a><a href="#grades">성적 기록</a>
+</div></nav>
+<main class="wrap">
+<section class="welcome">
+<h2>👋 환영합니다!</h2>
+<p>우리 학교 알리미에서 새로운 소식과 오늘의 일정을 확인해 보세요.</p>
+</section>
+
+<section class="card" id="neisConnect" style="margin:20px 0">
+  <h2>🔗 실제 학교 정보 연동 (나이스 NEIS)</h2>
+  <p class="small">범박중학교가 기본 선택되어 있습니다. 다른 학교는 인증키를 입력한 뒤 검색하세요. 학년·반을 설정하고 조회하세요. 인증키는 이 브라우저에 저장하지 않습니다.</p>
+  <div class="grid">
+    <div>
+      <label>시·도 교육청 코드</label><br>
+      <input id="neisOffice" value="J10" placeholder="예: B10" style="width:100%;padding:10px;border:1px solid #ccd5e4;border-radius:8px">
+      <p class="small">경기도교육청 코드는 J10입니다. 범박중학교는 바로 선택 버튼으로 지정할 수 있습니다.</p>
+    </div>
+    <div>
+      <label>학교 이름</label><br>
+      <input id="neisSchoolName" value="범박중학교" placeholder="예: ○○중학교" style="width:100%;padding:10px;border:1px solid #ccd5e4;border-radius:8px">
+      <button onclick="searchNeisSchool()" style="margin-top:8px">학교 검색</button>
+<button onclick="selectBeombak()" style="margin-top:8px;background:#28734c">범박중학교 바로 선택</button>
+    </div>
+    <div>
+      <label>나이스 인증키</label><br>
+      <input id="neisKey" type="password" autocomplete="off" placeholder="발급받은 인증키" style="width:100%;padding:10px;border:1px solid #ccd5e4;border-radius:8px">
+      <p class="small">나이스 교육정보 개방 포털에서 발급받을 수 있어요.</p>
+    </div>
+    <div>
+      <label>학년 / 반 / 학기</label><br>
+      <div style="display:flex;gap:8px">
+        <input id="neisGrade" type="number" min="1" max="3" value="1" placeholder="학년" style="width:33%;padding:10px;border:1px solid #ccd5e4;border-radius:8px">
+        <input id="neisClass" type="number" min="1" value="1" placeholder="반" style="width:33%;padding:10px;border:1px solid #ccd5e4;border-radius:8px">
+        <select id="neisSemester" style="width:34%;padding:10px;border:1px solid #ccd5e4;border-radius:8px"><option value="1">1학기</option><option value="2">2학기</option></select>
+      </div>
+    </div>
+  </div>
+  <div id="neisSchoolResults" style="margin-top:12px"></div>
+  <div id="neisChosen" class="item">선택된 학교: 범박중학교 (경기도교육청)</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+    <button onclick="loadNeisMeal()">급식 불러오기</button>
+    <button onclick="loadNeisTimetable()">시간표 불러오기</button>
+    <button onclick="loadNeisCalendar()">학사일정 불러오기</button>
+  </div>
+  <p id="neisStatus" class="small" aria-live="polite" style="margin-top:10px"></p>
+  <div class="grid" style="margin-top:14px">
+    <div class="card"><h3>🍚 실제 급식</h3><div id="neisMealResult" class="small">조회 결과가 여기에 표시됩니다.</div></div>
+    <div class="card"><h3>📚 실제 시간표</h3><div id="neisTimetableResult" class="small">조회 결과가 여기에 표시됩니다.</div></div>
+    <div class="card"><h3>📅 실제 학사일정</h3><div id="neisCalendarResult" class="small">조회 결과가 여기에 표시됩니다.</div></div>
+  </div>
+  <p class="small" style="margin-top:12px">※ 이 파일은 나이스 공개 API에 직접 요청합니다. 실제 조회에는 발급 인증키와 정확한 학교 정보가 필요합니다. 인증키를 공개 웹사이트에 올리면 다른 사람에게 노출될 수 있으니 개인 기기에서만 사용하세요.</p>
+</section>
+
+<section class="grid">
+<article class="card" id="notice">
+<h2>📢 공지사항</h2>
+<div class="item"><span class="badge">안내</span>겨울방학 일정 안내</div>
+<div class="item"><span class="badge">학교</span>12월 학교 행사 안내</div>
+<div class="item"><span class="badge">학습</span>수행평가 일정 확인</div>
+<div class="item"><span class="badge">안전</span>겨울철 안전 수칙</div>
+</article>
+<article class="card" id="meal">
+<h2>🍚 오늘의 급식</h2>
+<div class="item">🍚 흰쌀밥</div><div class="item">🍲 김치찌개</div>
+<div class="item">🍗 치킨너겟</div><div class="item">🥗 과일샐러드</div>
+<div class="item">🥛 우유</div>
+<div class="rating-row">
+<strong>⭐ 오늘 급식 별점 주기</strong>
+<p class="small">오늘 급식이 어땠나요? 별을 눌러 평가해 보세요.</p>
+<div class="stars" id="stars" aria-label="급식 별점">
+<button class="star" data-value="1" aria-label="1점">★</button>
+<button class="star" data-value="2" aria-label="2점">★</button>
+<button class="star" data-value="3" aria-label="3점">★</button>
+<button class="star" data-value="4" aria-label="4점">★</button>
+<button class="star" data-value="5" aria-label="5점">★</button>
+</div>
+<div id="ratingSummary" class="small">내 평가: 아직 별점을 주지 않았어요.</div>
+<div id="ratingMessage" aria-live="polite"></div>
+</div>
+</article>
+<article class="card" id="schedule">
+<h2>📅 학사일정</h2>
+<div class="item"><span class="badge">12/10</span>학교 행사</div>
+<div class="item"><span class="badge">12/15</span>수행평가</div>
+<div class="item"><span class="badge">12/24</span>겨울방학식</div>
+<div class="item"><span class="badge">12/25</span>성탄절</div>
+</article>
+<article class="card" id="timetable">
+<h2>📚 오늘의 시간표</h2>
+<div class="item">1교시　국어</div><div class="item">2교시　수학</div>
+<div class="item">3교시　영어</div><div class="item">4교시　과학</div>
+<div class="item">5교시　체육</div><div class="item">6교시　미술</div>
+<div class="rating-row">
+<strong>📖 마지막으로 공부한 쪽수 기록</strong>
+<p class="small">과목별로 마지막에 공부한 페이지를 저장할 수 있어요.</p>
+<label for="subject">과목 </label>
+<select id="subject" style="padding:8px;border:1px solid #ccd5e4;border-radius:8px">
+<option>국어</option><option>수학</option><option>영어</option><option>과학</option><option>사회</option><option>역사</option><option>기타</option>
+</select>
+<p><label for="pageNumber">마지막 쪽수 </label>
+<input id="pageNumber" type="number" min="1" placeholder="예: 35"></p>
+<button id="savePage">쪽수 저장</button>
+<div id="pageMessage" aria-live="polite"></div>
+<div id="savedPages" class="small" style="margin-top:10px">저장된 기록이 없습니다.</div>
+</div>
+</article>
+
+<article class="card" id="grades">
+<h2>📝 시험·수행평가 점수 기록</h2>
+<p class="small">시험이나 수행평가 점수를 저장하면 과목별 평균과 보완이 필요한 과목을 확인할 수 있어요.</p>
+<div class="item">
+<label for="gradeSubject">과목 </label>
+<select id="gradeSubject" style="padding:8px;border:1px solid #ccd5e4;border-radius:8px">
+<option>국어</option><option>수학</option><option>영어</option><option>과학</option><option>사회</option><option>역사</option><option>기타</option>
+</select>
+</div>
+<div class="item">
+<label for="gradeType">평가 종류 </label>
+<select id="gradeType" style="padding:8px;border:1px solid #ccd5e4;border-radius:8px">
+<option>시험</option><option>수행평가</option>
+</select>
+</div>
+<div class="item">
+<label for="gradeName">평가 이름 </label>
+<input id="gradeName" type="text" placeholder="예: 2학기 중간고사" style="width:100%;padding:9px;border:1px solid #ccd5e4;border-radius:8px">
+</div>
+<div class="item">
+<label for="gradeScore">점수 </label>
+<input id="gradeScore" type="number" min="0" max="100" placeholder="0~100"> 점
+</div>
+<button id="saveGrade">점수 저장</button>
+<div id="gradeMessage" class="small" aria-live="polite" style="margin-top:9px"></div>
+<div class="item" id="gradeList" style="margin-top:12px">저장된 점수가 없습니다.</div>
+<div class="item" id="subjectAverages">과목별 평균을 계산하려면 점수를 저장해 주세요.</div>
+<div class="item" id="weakSubjects">부족한 과목 분석 결과가 여기에 표시됩니다.</div>
+</article>
+
+</section>
+</main>
+<footer>© 2026 우리 학교 알리미 · 학교 정보와 급식 메뉴는 예시입니다.</footer>
+<script>
+const stars=[...document.querySelectorAll('.star')];
+const ratingKey='schoolMealRating';
+let savedRating=Number(localStorage.getItem(ratingKey)||0);
+function showRating(){
+  stars.forEach(s=>s.classList.toggle('selected',Number(s.dataset.value)<=savedRating));
+  document.getElementById('ratingSummary').textContent=savedRating
+    ? `내가 준 별점: ${savedRating}점 / 5점` : '내 평가: 아직 별점을 주지 않았어요.';
+}
+stars.forEach(s=>s.addEventListener('click',()=>{
+  savedRating=Number(s.dataset.value);
+  localStorage.setItem(ratingKey,String(savedRating));
+  showRating();
+  document.getElementById('ratingMessage').textContent='별점이 저장되었어요!';
+}));
+showRating();
+
+const pageKey='schoolLastPages';
+let pages={};
+try{pages=JSON.parse(localStorage.getItem(pageKey)||'{}')}catch(e){pages={}}
+const subject=document.getElementById('subject');
+const pageNumber=document.getElementById('pageNumber');
+function renderPages(){
+  const box=document.getElementById('savedPages');
+  const entries=Object.entries(pages);
+  box.innerHTML=entries.length
+    ? '<strong>저장된 마지막 쪽수</strong><br>'+entries.map(([name,num])=>`${name}: ${num}쪽`).join('<br>')
+    : '저장된 기록이 없습니다.';
+  if(pages[subject.value]) pageNumber.value=pages[subject.value];
+}
+subject.addEventListener('change',()=>{pageNumber.value=pages[subject.value]||'';});
+document.getElementById('savePage').addEventListener('click',()=>{
+  const n=Number(pageNumber.value);
+  if(!Number.isInteger(n)||n<1){
+    document.getElementById('pageMessage').textContent='1 이상의 쪽수를 입력해 주세요.';
+    return;
+  }
+  pages[subject.value]=n;
+  localStorage.setItem(pageKey,JSON.stringify(pages));
+  document.getElementById('pageMessage').textContent=`${subject.value} ${n}쪽으로 저장했어요!`;
+  renderPages();
+});
+renderPages();
+
+const gradeKey='schoolGrades';
+let grades=[];
+try{grades=JSON.parse(localStorage.getItem(gradeKey)||'[]')}catch(e){grades=[]}
+function renderGrades(){
+  const list=document.getElementById('gradeList');
+  const avgBox=document.getElementById('subjectAverages');
+  const weakBox=document.getElementById('weakSubjects');
+  if(!grades.length){
+    list.textContent='저장된 점수가 없습니다.';
+    avgBox.textContent='과목별 평균을 계산하려면 점수를 저장해 주세요.';
+    weakBox.textContent='부족한 과목 분석 결과가 여기에 표시됩니다.';
+    return;
+  }
+  list.innerHTML='<strong>저장된 평가</strong><br>'+grades.map((g,i)=>
+    `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #eee">
+      <span>${g.subject} · ${g.type} · ${g.name} : <b>${g.score}점</b></span>
+      <button type="button" data-delete-grade="${i}" style="background:#e8edf5;color:#334">삭제</button>
+    </div>`).join('');
+  const grouped={};
+  grades.forEach(g=>(grouped[g.subject]??=[]).push(g.score));
+  const averages=Object.entries(grouped).map(([s,vals])=>[s,vals.reduce((a,b)=>a+b,0)/vals.length]);
+  avgBox.innerHTML='<strong>과목별 평균</strong><br>'+averages
+    .sort((a,b)=>a[1]-b[1])
+    .map(([s,a])=>`${s}: ${a.toFixed(1)}점`).join('<br>');
+  const low=averages.filter(([,a])=>a<70).sort((a,b)=>a[1]-b[1]);
+  const lowest=averages.length ? Math.min(...averages.map(x=>x[1])) : 0;
+  let msg='';
+  if(low.length){
+    msg='평균 70점 미만인 과목: '+low.map(([s,a])=>`${s}(${a.toFixed(1)}점)`).join(', ')+'. 해당 과목을 우선 복습해 보세요.';
+  }else{
+    const weak=averages.filter(([,a])=>a===lowest).map(([s])=>s);
+    msg=`현재 기록 중 평균이 가장 낮은 과목: ${weak.join(', ')} (${lowest.toFixed(1)}점). 이 과목을 조금 더 복습하면 좋아요.`;
+  }
+  weakBox.innerHTML='<strong>📌 보완하면 좋을 과목</strong><br>'+msg+
+    '<div class="small" style="margin-top:6px">※ 저장된 점수만으로 계산한 참고 결과이며, 70점 기준은 안내용입니다.</div>';
+}
+document.getElementById('saveGrade').addEventListener('click',()=>{
+  const subject=document.getElementById('gradeSubject').value;
+  const type=document.getElementById('gradeType').value;
+  const name=document.getElementById('gradeName').value.trim()||type;
+  const scoreValue=document.getElementById('gradeScore').value;
+  const score=Number(scoreValue);
+  const message=document.getElementById('gradeMessage');
+  if(scoreValue===''||!Number.isFinite(score)||score<0||score>100){
+    message.textContent='0점부터 100점 사이의 점수를 입력해 주세요.';
+    return;
+  }
+  grades.push({subject,type,name,score});
+  localStorage.setItem(gradeKey,JSON.stringify(grades));
+  document.getElementById('gradeName').value='';
+  document.getElementById('gradeScore').value='';
+  message.textContent='점수가 저장되었어요!';
+  renderGrades();
+});
+document.getElementById('gradeList').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-delete-grade]');
+  if(!btn)return;
+  grades.splice(Number(btn.dataset.deleteGrade),1);
+  localStorage.setItem(gradeKey,JSON.stringify(grades));
+  renderGrades();
+});
+renderGrades();
+
+</script>
+
+<script>
+let neisSchool = {office:"J10", code:"7581289", name:"범박중학교"};
+const NEIS_BASE = "https://open.neis.go.kr/hub/";
+function neisVal(id){ return document.getElementById(id).value.trim(); }
+function neisKey(){ return neisVal("neisKey"); }
+function neisParams(extra){
+  if(!neisSchool) throw new Error("먼저 학교를 검색해 선택해 주세요.");
+  if(!neisKey()) throw new Error("나이스 인증키를 입력해 주세요.");
+  return new URLSearchParams(Object.assign({
+    KEY:neisKey(), Type:"json", pIndex:"1", pSize:"100",
+    ATPT_OFCDC_SC_CODE:neisSchool.office,
+    SD_SCHUL_CODE:neisSchool.code
+  },extra));
+}
+function neisDate(d){
+  const x=d||new Date();
+  return x.getFullYear()+String(x.getMonth()+1).padStart(2,"0")+String(x.getDate()).padStart(2,"0");
+}
+function showNeisStatus(msg){document.getElementById("neisStatus").textContent=msg;}
+async function neisFetch(endpoint, params){
+  const res=await fetch(NEIS_BASE+endpoint+"?"+params.toString());
+  if(!res.ok) throw new Error("서버 응답 오류 ("+res.status+")");
+  const data=await res.json();
+  if(data.RESULT && data.RESULT.CODE && data.RESULT.CODE!=="INFO-000") throw new Error(data.RESULT.MESSAGE||data.RESULT.CODE);
+  const key=Object.keys(data).find(k=>Array.isArray(data[k]));
+  if(!key) throw new Error("조회된 자료가 없습니다. 날짜·학교 정보 또는 인증키를 확인해 주세요.");
+  const rows=data[key].find(x=>Array.isArray(x.row));
+  return rows ? rows.row : [];
+}
+function selectBeombak(){
+  neisSchool={office:"J10",code:"7581289",name:"범박중학교"};
+  document.getElementById("neisOffice").value="J10";
+  document.getElementById("neisSchoolName").value="범박중학교";
+  document.getElementById("neisChosen").textContent="선택된 학교: 범박중학교 / 경기도교육청 / 학교 코드: 7581289";
+  showNeisStatus("범박중학교가 선택되었습니다. 인증키를 입력한 뒤 급식·시간표·학사일정을 조회하세요.");
+}
+async function searchNeisSchool(){
+  const name=neisVal("neisSchoolName");
+  const key=neisKey();
+  if(!name){showNeisStatus("학교 이름을 입력해 주세요.");return;}
+  if(!key){showNeisStatus("학교 검색에도 나이스 인증키가 필요합니다. 인증키를 먼저 입력하거나 '범박중학교 바로 선택'을 눌러 주세요.");return;}
+  showNeisStatus("학교 검색 중...");
+  try{
+    const p=new URLSearchParams({KEY:key,Type:"json",pIndex:"1",pSize:"100",SCHUL_NM:name});
+    if(neisVal("neisOffice")) p.set("ATPT_OFCDC_SC_CODE",neisVal("neisOffice"));
+    const res=await fetch(NEIS_BASE+"schoolInfo?"+p.toString());
+    const data=await res.json();
+    if(data.RESULT) throw new Error(data.RESULT.MESSAGE||data.RESULT.CODE||"나이스 응답 오류");
+    const blocks=data.schoolInfo||[];
+    const rows=blocks.find(x=>Array.isArray(x.row))?.row||[];
+    const box=document.getElementById("neisSchoolResults"); box.innerHTML="";
+    rows.forEach(row=>{
+      const b=document.createElement("button"); b.type="button";
+      b.style.margin="4px"; b.textContent=(row.ATPT_OFCDC_SC_NM||"교육청")+" · "+row.SCHUL_NM+" ("+(row.ORG_RDNMA||"주소 미제공")+")";
+      b.onclick=()=>{
+        neisSchool={office:row.ATPT_OFCDC_SC_CODE,code:row.SD_SCHUL_CODE,name:row.SCHUL_NM};
+        document.getElementById("neisOffice").value=neisSchool.office;
+        document.getElementById("neisChosen").textContent="선택된 학교: "+neisSchool.name+" / 학교 코드: "+neisSchool.code;
+        showNeisStatus("학교가 선택되었습니다. 필요한 정보를 조회하세요.");
+      };
+      box.appendChild(b);
+    });
+    if(!rows.length){box.textContent="검색 결과가 없습니다. 학교 이름과 교육청 코드를 확인해 주세요.";showNeisStatus("검색 결과 없음");}
+    else showNeisStatus(rows.length+"개 학교를 찾았습니다. 정확한 학교를 선택하세요.");
+  }catch(e){
+    showNeisStatus("학교 검색 실패: "+e.message+" 인증키가 유효한지, 인터넷 연결이 되는지 확인해 주세요.");
+  }
+}
+async function loadNeisMeal(){
+  const date=neisDate();
+  try{
+    showNeisStatus("오늘 급식 조회 중...");
+    const rows=await neisFetch("mealServiceDietInfo",neisParams({MLSV_YMD:date}));
+    document.getElementById("neisMealResult").innerHTML=rows.map(r=>
+      "<div class='item'><b>"+(r.MMEAL_SC_NM||"급식")+"</b><br>"+(r.DDISH_NM||"식단 정보 없음").replace(/\s*<br\s*\/?>\s*/gi," · ")+"<br><span class='small'>"+(r.CAL_INFO||"")+"</span></div>"
+    ).join("")||"오늘 등록된 급식이 없습니다.";
+    showNeisStatus("급식 정보를 불러왔습니다.");
+  }catch(e){document.getElementById("neisMealResult").textContent=e.message;showNeisStatus("급식 조회 실패");}
+}
+async function loadNeisTimetable(){
+  const date=neisDate();
+  try{
+    showNeisStatus("오늘 시간표 조회 중...");
+    const rows=await neisFetch("misTimetable",neisParams({
+      AY:String(new Date().getFullYear()), SEM:neisVal("neisSemester"),
+      ALL_TI_YMD:date, GRADE:neisVal("neisGrade"), CLASS_NM:neisVal("neisClass")
+    }));
+    document.getElementById("neisTimetableResult").innerHTML=rows.sort((a,b)=>Number(a.PERIO||0)-Number(b.PERIO||0)).map(r=>
+      "<div class='item'><span class='badge'>"+r.PERIO+"교시</span><b>"+(r.ITRT_CNTNT||"과목 정보 없음")+"</b></div>"
+    ).join("")||"오늘 등록된 시간표가 없습니다.";
+    showNeisStatus("시간표 정보를 불러왔습니다.");
+  }catch(e){document.getElementById("neisTimetableResult").textContent=e.message;showNeisStatus("시간표 조회 실패");}
+}
+async function loadNeisCalendar(){
+  const now=new Date(), from=neisDate(new Date(now.getFullYear(),now.getMonth(),1)), to=neisDate(new Date(now.getFullYear(),now.getMonth()+1,0));
+  try{
+    showNeisStatus("이번 달 학사일정 조회 중...");
+    const rows=await neisFetch("SchoolSchedule",neisParams({AY:String(now.getFullYear()),AA_FROM_YMD:from,AA_TO_YMD:to}));
+    document.getElementById("neisCalendarResult").innerHTML=rows.map(r=>
+      "<div class='item'><b>"+(r.AA_YMD||"")+"</b> · "+(r.EVENT_NM||"일정")+"</div>"
+    ).join("")||"이번 달 등록된 학사일정이 없습니다.";
+    showNeisStatus("학사일정을 불러왔습니다.");
+  }catch(e){document.getElementById("neisCalendarResult").textContent=e.message;showNeisStatus("학사일정 조회 실패");}
+}
+</script>
+
+</body>
+</html>
